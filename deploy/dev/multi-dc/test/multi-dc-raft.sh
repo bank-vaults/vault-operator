@@ -112,7 +112,7 @@ function install_instance {
 COMMAND=$1
 
 if [ "$COMMAND" = "install" ]; then
-    go install github.com/chenrui333/envtpl/v2/cmd/envtpl@latest
+    go install github.com/chenrui333/envtpl/v2/cmd/envtpl@v2.0.7
 
     infra_setup
 
