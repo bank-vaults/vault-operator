@@ -248,6 +248,8 @@ type VaultSpec struct {
 	// they are not opened on the pods, so Vault can for example be reached on
 	// 443 while it keeps listening on 8200.
 	// default:
+	// +listType=map
+	// +listMapKey=name
 	ExtraServicePorts []ExtraServicePort `json:"extraServicePorts,omitempty"`
 
 	// Affinity is a group of affinity scheduling rules applied to all Vault Pods.
@@ -715,19 +717,27 @@ func (spec *VaultSpec) IsRaftBootstrapFollower() bool {
 	return spec.RaftLeaderAddress != "" && spec.RaftLeaderAddress != "self"
 }
 
-// VaultStatus defines the observed state of Vault
 // ExtraServicePort is a port of the Vault Service that forwards to a named port
 // of the Vault container.
 type ExtraServicePort struct {
-	// Name of the port on the Service.
+	// Name of the port on the Service. It must not clash with the name of a
+	// port the operator already puts on the Service.
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=15
+	// +kubebuilder:validation:Pattern=`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`
 	Name string `json:"name"`
 	// Port the Service listens on.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=65535
 	Port int32 `json:"port"`
 	// TargetPort is the name of the Vault container port the traffic is
 	// forwarded to, e.g. api-port.
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=15
 	TargetPort string `json:"targetPort"`
 }
 
+// VaultStatus defines the observed state of Vault
 type VaultStatus struct {
 	// Important: Run "make generate-code" to regenerate code after modifying this file
 	Nodes      []string                `json:"nodes"`
