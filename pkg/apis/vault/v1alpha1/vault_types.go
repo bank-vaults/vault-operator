@@ -70,6 +70,17 @@ type VaultSpec struct {
 	// e.g. when pod 0 has to be recreated with an empty volume and must join
 	// the existing leader instead of waiting to become ready on its own.
 	// default: OrderedReady for Raft storage, Parallel otherwise
+	//
+	// This field is create-time only. podManagementPolicy is immutable on a
+	// StatefulSet, and the operator does not recreate the StatefulSet for you,
+	// so setting or changing it on an existing Vault makes every reconcile fail
+	// at the StatefulSet update. To change it on an existing cluster, update the
+	// Vault resource, then delete the StatefulSet without deleting its pods:
+	//
+	//	kubectl delete statefulset <vault-name> --cascade=orphan
+	//
+	// The operator then creates the StatefulSet again with the new policy and
+	// adopts the running pods and their volumes.
 	// +kubebuilder:validation:Enum=OrderedReady;Parallel
 	// +optional
 	PodManagementPolicy appsv1.PodManagementPolicyType `json:"podManagementPolicy,omitempty"`
