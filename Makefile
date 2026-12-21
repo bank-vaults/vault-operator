@@ -11,7 +11,7 @@ HELM_DIR ?= deploy/charts/vault-operator
 # Default test data
 TEST_K8S_VERSION ?= 1.35.0
 TEST_VAULT_VERSION ?= 2.0.1
-TEST_BANK_VAULTS_VERSION ?= v1.33.1-softhsm
+TEST_BANK_VAULTS_VERSION ?= v1.34.0-softhsm
 TEST_BANK_VAULTS_IMAGE ?= ghcr.io/bank-vaults/bank-vaults:$(TEST_BANK_VAULTS_VERSION)
 TEST_OPERATOR_VERSION ?= $(lastword $(subst :, ,$(CONTAINER_IMAGE_REF)))
 TEST_KIND_CLUSTER ?= vault-operator
@@ -188,7 +188,7 @@ deps: bin/kustomize bin/licensei bin/setup-envtest
 deps: ## Install dependencies
 
 # Dependency versions
-GOLANGCI_LINT_VERSION = 2.13.2
+GOLANGCI_LINT_VERSION = 2.16.0
 LICENSEI_VERSION = 0.9.0
 KIND_VERSION = 0.31.0
 HELM_VERSION = 4.2.0
