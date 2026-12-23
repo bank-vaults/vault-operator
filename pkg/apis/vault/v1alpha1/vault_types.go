@@ -246,7 +246,8 @@ type VaultSpec struct {
 	// ExtraServicePorts are additional ports of the Vault Service, each one
 	// forwarding to a named port of the Vault container. Unlike ServicePorts
 	// they are not opened on the pods, so Vault can for example be reached on
-	// 443 while it keeps listening on 8200.
+	// 443 while it keeps listening on 8200. An entry whose name or port is
+	// already on the Service is ignored, and only the operator log says so.
 	// default:
 	// +listType=map
 	// +listMapKey=name
@@ -734,6 +735,7 @@ type ExtraServicePort struct {
 	// forwarded to, e.g. api-port.
 	// +kubebuilder:validation:MinLength=1
 	// +kubebuilder:validation:MaxLength=15
+	// +kubebuilder:validation:Pattern=`^([a-z0-9]+-)*[a-z0-9]*[a-z][a-z0-9]*(-[a-z0-9]+)*$`
 	TargetPort string `json:"targetPort"`
 }
 
