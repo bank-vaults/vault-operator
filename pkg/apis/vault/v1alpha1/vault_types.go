@@ -81,6 +81,14 @@ type VaultSpec struct {
 	//
 	// The operator then creates the StatefulSet again with the new policy and
 	// adopts the running pods and their volumes.
+	//
+	// Warning: create a new multi-node Raft cluster with the default
+	// (OrderedReady). Every pod runs the unsealer with --init --raft, and only
+	// OrderedReady makes pod 0 initialize Vault before the others start. With
+	// Parallel the pods can each initialize their own Vault, but only one set of
+	// keys is stored, so the other pods can't be unsealed. Only switch to
+	// Parallel on a Raft cluster that is already initialized, with the
+	// --cascade=orphan step above.
 	// +kubebuilder:validation:Enum=OrderedReady;Parallel
 	// +optional
 	PodManagementPolicy appsv1.PodManagementPolicyType `json:"podManagementPolicy,omitempty"`
