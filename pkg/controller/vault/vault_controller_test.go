@@ -1006,6 +1006,48 @@ func TestWithContainerSecurityContextCapabilities(t *testing.T) {
 	}
 }
 
+func TestStatefulSetForVaultPodManagementPolicy(t *testing.T) {
+	fileConfig := []byte(`{"listener": {"tcp": {"address": "127.0.0.1:8200", "tls_disable": 1}}, "storage": {"file": {"path": "/vault/file"}}}`)
+	raftConfig := []byte(`{"listener": {"tcp": {"address": "127.0.0.1:8200", "tls_disable": 1}}, "storage": {"raft": {"path": "/vault/file"}}}`)
+	service := &corev1.Service{
+		Spec: corev1.ServiceSpec{
+			Type: corev1.ServiceTypeClusterIP,
+		},
+	}
+
+	tests := []struct {
+		name   string
+		config []byte
+		policy appsv1.PodManagementPolicyType
+		want   appsv1.PodManagementPolicyType
+	}{
+		{name: "file storage default", config: fileConfig, want: appsv1.ParallelPodManagement},
+		{name: "raft storage default", config: raftConfig, want: appsv1.OrderedReadyPodManagement},
+		{name: "raft storage set to Parallel", config: raftConfig, policy: appsv1.ParallelPodManagement, want: appsv1.ParallelPodManagement},
+		{name: "file storage set to OrderedReady", config: fileConfig, policy: appsv1.OrderedReadyPodManagement, want: appsv1.OrderedReadyPodManagement},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			v := &vaultv1alpha1.Vault{
+				Name:      "test-vault",
+				Namespace: "default",
+				Spec: vaultv1alpha1.VaultSpec{
+					Size:                1,
+					Config:              extv1beta1.JSON{Raw: tt.config},
+					PodManagementPolicy: tt.policy,
+				},
+			}
+
+			sts, err := statefulSetForVault(v, []corev1.Secret{}, map[string]string{}, service)
+			if !assert.NoError(t, err) {
+				return
+			}
+			assert.Equal(t, tt.want, sts.Spec.PodManagementPolicy)
+		})
+	}
+}
+
 func TestVaultContainerSpecEnvAppend(t *testing.T) {
 	baseVaultConfig := []byte(`{"listener": {"tcp": {"address": "127.0.0.1:8200", "tls_disable": 1}}, "storage": {"file": {"path": "/vault/file"}}}`)
 	service := &corev1.Service{

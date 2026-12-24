@@ -29,6 +29,7 @@ import (
 	"github.com/imdario/mergo"
 	"github.com/sagikazarmark/docker-ref/reference"
 	"github.com/spf13/cast"
+	appsv1 "k8s.io/api/apps/v1"
 	v1 "k8s.io/api/core/v1"
 	netv1 "k8s.io/api/networking/v1"
 	extv1beta1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1beta1"
@@ -62,6 +63,35 @@ type VaultSpec struct {
 	// Size defines the number of Vault instances in the cluster (>= 1 means HA)
 	// default: 1
 	Size int32 `json:"size,omitempty"`
+
+	// PodManagementPolicy sets the podManagementPolicy of the Vault StatefulSet.
+	// Raft clusters default to OrderedReady so the first pod can bootstrap the
+	// cluster before the others join. Parallel lets pods start in any order,
+	// e.g. when pod 0 has to be recreated with an empty volume and must join
+	// the existing leader instead of waiting to become ready on its own.
+	// default: OrderedReady for Raft storage, Parallel otherwise
+	//
+	// This field is create-time only. podManagementPolicy is immutable on a
+	// StatefulSet, and the operator does not recreate the StatefulSet for you,
+	// so setting or changing it on an existing Vault makes every reconcile fail
+	// at the StatefulSet update. To change it on an existing cluster, update the
+	// Vault resource, then delete the StatefulSet without deleting its pods:
+	//
+	//	kubectl delete statefulset <vault-name> --cascade=orphan
+	//
+	// The operator then creates the StatefulSet again with the new policy and
+	// adopts the running pods and their volumes.
+	//
+	// Warning: create a new multi-node Raft cluster with the default
+	// (OrderedReady). Every pod runs the unsealer with --init --raft, and only
+	// OrderedReady makes pod 0 initialize Vault before the others start. With
+	// Parallel the pods can each initialize their own Vault, but only one set of
+	// keys is stored, so the other pods can't be unsealed. Only switch to
+	// Parallel on a Raft cluster that is already initialized, with the
+	// --cascade=orphan step above.
+	// +kubebuilder:validation:Enum=OrderedReady;Parallel
+	// +optional
+	PodManagementPolicy appsv1.PodManagementPolicyType `json:"podManagementPolicy,omitempty"`
 
 	// Image specifies the Vault image to use for the Vault instances
 	// default: hashicorp/vault:latest
@@ -716,6 +746,17 @@ func (spec *VaultSpec) IsAutoUnseal() bool {
 	config := spec.GetVaultConfig()
 	_, ok := config["seal"]
 	return ok
+}
+
+// GetPodManagementPolicy returns the podManagementPolicy for the Vault StatefulSet
+func (spec *VaultSpec) GetPodManagementPolicy() appsv1.PodManagementPolicyType {
+	if spec.PodManagementPolicy != "" {
+		return spec.PodManagementPolicy
+	}
+	if spec.IsRaftStorage() || spec.IsRaftHAStorage() {
+		return appsv1.OrderedReadyPodManagement
+	}
+	return appsv1.ParallelPodManagement
 }
 
 // IsRaftStorage checks if raft storage is configured
