@@ -242,5 +242,5 @@ jobs:
         run: ./deploy/dev/multi-dc/test/multi-dc-raft.sh install
         env:
           VAULT_VERSION: 2.0.1
-          BANK_VAULTS_VERSION: v1.33.1
+          BANK_VAULTS_VERSION: v1.34.0
           OPERATOR_VERSION: ${{ needs.artifacts.outputs.container-image-tag }}
