@@ -98,7 +98,7 @@ type VaultSpec struct {
 	Image string `json:"image,omitempty"`
 
 	// BankVaultsImage specifies the Bank Vaults image to use for Vault unsealing and configuration
-	// default: ghcr.io/bank-vaults/bank-vaults:latest
+	// default: the image set in the BANK_VAULTS_IMAGE environment variable of the operator, or ghcr.io/bank-vaults/bank-vaults:latest
 	BankVaultsImage string `json:"bankVaultsImage,omitempty"`
 
 	// BankVaultsVolumeMounts define some extra Kubernetes Volume mounts for the Bank Vaults Sidecar container.
@@ -200,7 +200,7 @@ type VaultSpec struct {
 	// - Plugin Backends
 	// - Policies
 	// - Startup Secrets (Bank Vaults feature)
-	// A documented example: https://github.com/bank-vaults/vault-operator/blob/main/vault-config.yml
+	// A documented example: https://github.com/bank-vaults/bank-vaults/blob/main/vault-config.yml
 	// default:
 	ExternalConfig extv1beta1.JSON `json:"externalConfig,omitempty"`
 
@@ -378,7 +378,7 @@ type VaultSpec struct {
 	VeleroEnabled bool `json:"veleroEnabled,omitempty"`
 
 	// VeleroFsfreezeImage specifies the Velero Fsrfeeze image to use in Velero backup hooks
-	// default: velero/fsfreeze-pause:latest
+	// default: ubuntu:bionic
 	VeleroFsfreezeImage string `json:"veleroFsfreezeImage,omitempty"`
 
 	// VeleroFsfreezePath is the directory that the Velero backup hooks freeze

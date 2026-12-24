@@ -76,7 +76,7 @@ spec:
   # across Pods without volumes.
   unsealConfig:
     hsm:
-      # The HSM SO module path (softhsm is built into the bank-vaults image)
+      # The HSM SO module path (softhsm is only in the bank-vaults images with the -softhsm tag suffix)
       modulePath: /usr/lib/softhsm/libsofthsm2.so
       tokenLabel: bank-vaults
       pin: bank-vaults
