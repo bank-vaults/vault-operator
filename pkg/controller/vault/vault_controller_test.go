@@ -26,6 +26,8 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	extv1beta1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1beta1"
 	"k8s.io/apimachinery/pkg/runtime"
+	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 )
 
@@ -1186,6 +1188,114 @@ func TestDeploymentForConfigurerExternalConfigHash(t *testing.T) {
 			dep2.Spec.Template.Annotations["vault.banzaicloud.io/external-config-hash"],
 		)
 	})
+}
+
+func TestServiceForVaultExtraServicePorts(t *testing.T) {
+	v := &vaultv1alpha1.Vault{
+		Spec: vaultv1alpha1.VaultSpec{
+			ExtraServicePorts: []vaultv1alpha1.ExtraServicePort{
+				{Name: "https", Port: 443, TargetPort: "api-port"},
+			},
+		},
+	}
+	v.Name = "vault"
+
+	service := serviceForVault(v)
+
+	var https *corev1.ServicePort
+	for i, p := range service.Spec.Ports {
+		if p.Name == "https" {
+			https = &service.Spec.Ports[i]
+		}
+	}
+	if assert.NotNil(t, https) {
+		assert.Equal(t, int32(443), https.Port)
+		assert.Equal(t, "api-port", https.TargetPort.String())
+	}
+	// The API port stays on 8200, which the operator and the configurer use.
+	assert.Contains(t, service.Spec.Ports, corev1.ServicePort{Name: "api-port", Port: 8200})
+
+	// The extra ports are not opened on the pods or the per-instance services.
+	_, containerPorts := getServicePorts(v)
+	for _, p := range containerPorts {
+		assert.NotEqual(t, int32(443), p.ContainerPort)
+	}
+	for _, svc := range perInstanceServicesForVault(v) {
+		for _, p := range svc.Spec.Ports {
+			assert.NotEqual(t, "https", p.Name)
+		}
+	}
+}
+
+func TestServiceForVaultExtraServicePortsClash(t *testing.T) {
+	v := &vaultv1alpha1.Vault{
+		Spec: vaultv1alpha1.VaultSpec{
+			ExtraServicePorts: []vaultv1alpha1.ExtraServicePort{
+				{Name: "metrics", Port: 9443, TargetPort: "api-port"},
+				{Name: "other", Port: 8200, TargetPort: "api-port"},
+				{Name: "https", Port: 443, TargetPort: "api-port"},
+			},
+		},
+	}
+	v.Name = "vault"
+
+	service := serviceForVault(v)
+
+	names := map[string]int{}
+	ports := map[int32]int{}
+	for _, p := range service.Spec.Ports {
+		names[p.Name]++
+		ports[p.Port]++
+	}
+	for name, n := range names {
+		assert.Equal(t, 1, n, "duplicate port name %s", name)
+	}
+	for port, n := range ports {
+		assert.Equal(t, 1, n, "duplicate port %d", port)
+	}
+	assert.NotContains(t, names, "other")
+	assert.Contains(t, names, "https")
+}
+
+func TestUpdateLoadBalancerServiceWithExtraServicePort(t *testing.T) {
+	scheme := runtime.NewScheme()
+	assert.NoError(t, clientgoscheme.AddToScheme(scheme))
+
+	v := &vaultv1alpha1.Vault{
+		Spec: vaultv1alpha1.VaultSpec{ServiceType: string(corev1.ServiceTypeLoadBalancer)},
+	}
+	v.Name = "vault"
+	v.Namespace = "default"
+
+	// The current Service, with node ports allocated by the API server.
+	current := serviceForVault(v)
+	for i := range current.Spec.Ports {
+		current.Spec.Ports[i].NodePort = int32(30000 + i)
+	}
+	nodePorts := map[string]int32{}
+	for _, p := range current.Spec.Ports {
+		nodePorts[p.Name] = p.NodePort
+	}
+	c := fake.NewClientBuilder().WithScheme(scheme).WithObjects(current).Build()
+
+	v.Spec.ExtraServicePorts = []vaultv1alpha1.ExtraServicePort{
+		{Name: "https", Port: 443, TargetPort: "api-port"},
+	}
+	desired := serviceForVault(v)
+	assert.NotPanics(t, func() {
+		assert.NoError(t, createOrUpdateObjectWithClient(context.Background(), c, desired))
+	})
+
+	updated := &corev1.Service{}
+	assert.NoError(t, c.Get(context.Background(), client.ObjectKeyFromObject(desired), updated))
+	assert.Len(t, updated.Spec.Ports, len(nodePorts)+1)
+	for _, p := range updated.Spec.Ports {
+		if p.Name == "https" {
+			assert.Zero(t, p.NodePort)
+			continue
+		}
+		assert.Equal(t, nodePorts[p.Name], p.NodePort, "node port of %s", p.Name)
+	}
 }
 
 func TestVeleroHookAnnotations(t *testing.T) {

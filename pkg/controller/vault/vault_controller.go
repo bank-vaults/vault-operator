@@ -164,8 +164,16 @@ func createOrUpdateObjectWithClient(ctx context.Context, c client.Client, o clie
 			}
 
 			if svc.Spec.Type == corev1.ServiceTypeNodePort || svc.Spec.Type == corev1.ServiceTypeLoadBalancer {
+				// Match node ports by name, the desired Service may have more or
+				// fewer ports than the current one.
+				nodePorts := make(map[string]int32, len(currentSvc.Spec.Ports))
+				for _, p := range currentSvc.Spec.Ports {
+					nodePorts[p.Name] = p.NodePort
+				}
 				for i := range svc.Spec.Ports {
-					svc.Spec.Ports[i].NodePort = currentSvc.Spec.Ports[i].NodePort
+					if nodePort, ok := nodePorts[svc.Spec.Ports[i].Name]; ok {
+						svc.Spec.Ports[i].NodePort = nodePort
+					}
 				}
 			}
 		}
@@ -630,6 +638,19 @@ func serviceForVault(v *vaultv1alpha1.Vault) *corev1.Service {
 
 	servicePorts = append(servicePorts, corev1.ServicePort{Name: "metrics", Port: 9091})
 	servicePorts = append(servicePorts, corev1.ServicePort{Name: "statsd", Port: 9102})
+	for _, p := range v.Spec.ExtraServicePorts {
+		if clash := slices.IndexFunc(servicePorts, func(sp corev1.ServicePort) bool {
+			return sp.Name == p.Name || sp.Port == p.Port
+		}); clash >= 0 {
+			log.Info("skipping extra service port, it clashes with an existing port", "vault", v.Name, "port", p.Name, "existing", servicePorts[clash].Name)
+			continue
+		}
+		servicePorts = append(servicePorts, corev1.ServicePort{
+			Name:       p.Name,
+			Port:       p.Port,
+			TargetPort: intstr.FromString(p.TargetPort),
+		})
+	}
 	service := &corev1.Service{
 		Name:        v.Name,
 		Namespace:   v.Namespace,

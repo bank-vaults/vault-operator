@@ -601,6 +601,33 @@ spec:
                 type: string
               externalConfig:
                 x-kubernetes-preserve-unknown-fields: true
+              extraServicePorts:
+                items:
+                  properties:
+                    name:
+                      maxLength: 15
+                      minLength: 1
+                      pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                      type: string
+                    port:
+                      format: int32
+                      maximum: 65535
+                      minimum: 1
+                      type: integer
+                    targetPort:
+                      maxLength: 15
+                      minLength: 1
+                      pattern: ^([a-z0-9]+-)*[a-z0-9]*[a-z][a-z0-9]*(-[a-z0-9]+)*$
+                      type: string
+                  required:
+                  - name
+                  - port
+                  - targetPort
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - name
+                x-kubernetes-list-type: map
               fluentdConfFile:
                 type: string
               fluentdConfLocation:
