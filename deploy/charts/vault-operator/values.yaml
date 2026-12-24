@@ -153,7 +153,7 @@ bankVaults:
     repository: ghcr.io/bank-vaults/bank-vaults
 
     # -- Bank-Vaults image tag (pinned to supported Bank-Vaults version).
-    tag: "v1.33.1"
+    tag: "v1.34.0"
 
 # -- A name in place of the chart name for `app:` labels.
 nameOverride: ""
