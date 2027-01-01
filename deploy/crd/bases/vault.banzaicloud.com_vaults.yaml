@@ -474,6 +474,11 @@ spec:
               bankVaultsVolumeMounts:
                 items:
                   properties:
+                    bindMountOptions:
+                      items:
+                        type: string
+                      type: array
+                      x-kubernetes-list-type: set
                     mountPath:
                       type: string
                     mountPropagation:
@@ -638,6 +643,1502 @@ spec:
                 type: boolean
               fluentdImage:
                 type: string
+              httpRoute:
+                properties:
+                  annotations:
+                    additionalProperties:
+                      type: string
+                    type: object
+                  spec:
+                    properties:
+                      hostnames:
+                        items:
+                          maxLength: 253
+                          minLength: 1
+                          pattern: ^(\*\.)?[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                          type: string
+                        maxItems: 16
+                        type: array
+                        x-kubernetes-list-type: atomic
+                      parentRefs:
+                        items:
+                          properties:
+                            group:
+                              default: gateway.networking.k8s.io
+                              maxLength: 253
+                              pattern: ^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                              type: string
+                            kind:
+                              default: Gateway
+                              maxLength: 63
+                              minLength: 1
+                              pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                              type: string
+                            name:
+                              maxLength: 253
+                              minLength: 1
+                              type: string
+                            namespace:
+                              maxLength: 63
+                              minLength: 1
+                              pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                              type: string
+                            port:
+                              format: int32
+                              maximum: 65535
+                              minimum: 1
+                              type: integer
+                            sectionName:
+                              maxLength: 253
+                              minLength: 1
+                              pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                              type: string
+                          required:
+                          - name
+                          type: object
+                        maxItems: 32
+                        type: array
+                        x-kubernetes-list-type: atomic
+                      rules:
+                        default:
+                        - matches:
+                          - path:
+                              type: PathPrefix
+                              value: /
+                        items:
+                          properties:
+                            backendRefs:
+                              items:
+                                properties:
+                                  filters:
+                                    items:
+                                      properties:
+                                        cors:
+                                          properties:
+                                            allowCredentials:
+                                              type: boolean
+                                            allowHeaders:
+                                              items:
+                                                maxLength: 256
+                                                minLength: 1
+                                                pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                                type: string
+                                              maxItems: 64
+                                              type: array
+                                              x-kubernetes-list-type: set
+                                              x-kubernetes-validations:
+                                              - message: AllowHeaders cannot contain
+                                                  '*' alongside other methods
+                                                rule: '!(''*'' in self && self.size()
+                                                  > 1)'
+                                            allowMethods:
+                                              items:
+                                                enum:
+                                                - GET
+                                                - HEAD
+                                                - POST
+                                                - PUT
+                                                - DELETE
+                                                - CONNECT
+                                                - OPTIONS
+                                                - TRACE
+                                                - PATCH
+                                                - '*'
+                                                type: string
+                                              maxItems: 9
+                                              type: array
+                                              x-kubernetes-list-type: set
+                                              x-kubernetes-validations:
+                                              - message: AllowMethods cannot contain
+                                                  '*' alongside other methods
+                                                rule: '!(''*'' in self && self.size()
+                                                  > 1)'
+                                            allowOrigins:
+                                              items:
+                                                maxLength: 253
+                                                minLength: 1
+                                                pattern: (^\*$)|(^(http(s)?):\/\/(((\*\.)?([a-zA-Z0-9\-]+\.)*[a-zA-Z0-9-]+|\*)(:([0-9]{1,5}))?)$)
+                                                type: string
+                                              maxItems: 64
+                                              type: array
+                                              x-kubernetes-list-type: set
+                                              x-kubernetes-validations:
+                                              - message: AllowOrigins cannot contain
+                                                  '*' alongside other origins
+                                                rule: '!(''*'' in self && self.size()
+                                                  > 1)'
+                                            exposeHeaders:
+                                              items:
+                                                maxLength: 256
+                                                minLength: 1
+                                                pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                                type: string
+                                              maxItems: 64
+                                              type: array
+                                              x-kubernetes-list-type: set
+                                            maxAge:
+                                              default: 5
+                                              format: int32
+                                              minimum: 1
+                                              type: integer
+                                          type: object
+                                        extensionRef:
+                                          properties:
+                                            group:
+                                              maxLength: 253
+                                              pattern: ^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                              type: string
+                                            kind:
+                                              maxLength: 63
+                                              minLength: 1
+                                              pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                              type: string
+                                            name:
+                                              maxLength: 253
+                                              minLength: 1
+                                              type: string
+                                          required:
+                                          - group
+                                          - kind
+                                          - name
+                                          type: object
+                                        externalAuth:
+                                          properties:
+                                            backendRef:
+                                              properties:
+                                                group:
+                                                  default: ""
+                                                  maxLength: 253
+                                                  pattern: ^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                                  type: string
+                                                kind:
+                                                  default: Service
+                                                  maxLength: 63
+                                                  minLength: 1
+                                                  pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                                  type: string
+                                                name:
+                                                  maxLength: 253
+                                                  minLength: 1
+                                                  type: string
+                                                namespace:
+                                                  maxLength: 63
+                                                  minLength: 1
+                                                  pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                                                  type: string
+                                                port:
+                                                  format: int32
+                                                  maximum: 65535
+                                                  minimum: 1
+                                                  type: integer
+                                              required:
+                                              - name
+                                              type: object
+                                              x-kubernetes-validations:
+                                              - message: Must have port for Service
+                                                  reference
+                                                rule: '(size(self.group) == 0 && self.kind
+                                                  == ''Service'') ? has(self.port)
+                                                  : true'
+                                            forwardBody:
+                                              properties:
+                                                maxSize:
+                                                  type: integer
+                                              type: object
+                                            grpc:
+                                              properties:
+                                                allowedHeaders:
+                                                  items:
+                                                    type: string
+                                                  maxItems: 64
+                                                  type: array
+                                                  x-kubernetes-list-type: set
+                                              type: object
+                                            http:
+                                              properties:
+                                                allowedHeaders:
+                                                  items:
+                                                    type: string
+                                                  maxItems: 64
+                                                  type: array
+                                                  x-kubernetes-list-type: set
+                                                allowedResponseHeaders:
+                                                  items:
+                                                    type: string
+                                                  maxItems: 64
+                                                  type: array
+                                                  x-kubernetes-list-type: set
+                                                path:
+                                                  maxLength: 1024
+                                                  pattern: ^(?:[-A-Za-z0-9/._~!$&'()*+,;=:@]|[%][0-9a-fA-F]{2})+$
+                                                  type: string
+                                              type: object
+                                            protocol:
+                                              enum:
+                                              - HTTP
+                                              - GRPC
+                                              type: string
+                                          required:
+                                          - backendRef
+                                          - protocol
+                                          type: object
+                                          x-kubernetes-validations:
+                                          - message: grpc must be specified when protocol
+                                              is set to 'GRPC'
+                                            rule: 'self.protocol == ''GRPC'' ? has(self.grpc)
+                                              : true'
+                                          - message: protocol must be 'GRPC' when
+                                              grpc is set
+                                            rule: 'has(self.grpc) ? self.protocol
+                                              == ''GRPC'' : true'
+                                          - message: http must be specified when protocol
+                                              is set to 'HTTP'
+                                            rule: 'self.protocol == ''HTTP'' ? has(self.http)
+                                              : true'
+                                          - message: protocol must be 'HTTP' when
+                                              http is set
+                                            rule: 'has(self.http) ? self.protocol
+                                              == ''HTTP'' : true'
+                                        requestHeaderModifier:
+                                          properties:
+                                            add:
+                                              items:
+                                                properties:
+                                                  name:
+                                                    maxLength: 256
+                                                    minLength: 1
+                                                    pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    minLength: 1
+                                                    type: string
+                                                required:
+                                                - name
+                                                - value
+                                                type: object
+                                              maxItems: 16
+                                              type: array
+                                              x-kubernetes-list-map-keys:
+                                              - name
+                                              x-kubernetes-list-type: map
+                                            remove:
+                                              items:
+                                                type: string
+                                              maxItems: 16
+                                              type: array
+                                              x-kubernetes-list-type: set
+                                            set:
+                                              items:
+                                                properties:
+                                                  name:
+                                                    maxLength: 256
+                                                    minLength: 1
+                                                    pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    minLength: 1
+                                                    type: string
+                                                required:
+                                                - name
+                                                - value
+                                                type: object
+                                              maxItems: 16
+                                              type: array
+                                              x-kubernetes-list-map-keys:
+                                              - name
+                                              x-kubernetes-list-type: map
+                                          type: object
+                                        requestMirror:
+                                          properties:
+                                            backendRef:
+                                              properties:
+                                                group:
+                                                  default: ""
+                                                  maxLength: 253
+                                                  pattern: ^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                                  type: string
+                                                kind:
+                                                  default: Service
+                                                  maxLength: 63
+                                                  minLength: 1
+                                                  pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                                  type: string
+                                                name:
+                                                  maxLength: 253
+                                                  minLength: 1
+                                                  type: string
+                                                namespace:
+                                                  maxLength: 63
+                                                  minLength: 1
+                                                  pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                                                  type: string
+                                                port:
+                                                  format: int32
+                                                  maximum: 65535
+                                                  minimum: 1
+                                                  type: integer
+                                              required:
+                                              - name
+                                              type: object
+                                              x-kubernetes-validations:
+                                              - message: Must have port for Service
+                                                  reference
+                                                rule: '(size(self.group) == 0 && self.kind
+                                                  == ''Service'') ? has(self.port)
+                                                  : true'
+                                            fraction:
+                                              properties:
+                                                denominator:
+                                                  default: 100
+                                                  format: int32
+                                                  minimum: 1
+                                                  type: integer
+                                                numerator:
+                                                  format: int32
+                                                  minimum: 0
+                                                  type: integer
+                                              required:
+                                              - numerator
+                                              type: object
+                                              x-kubernetes-validations:
+                                              - message: numerator must be less than
+                                                  or equal to denominator
+                                                rule: self.numerator <= self.denominator
+                                            percent:
+                                              format: int32
+                                              maximum: 100
+                                              minimum: 0
+                                              type: integer
+                                          required:
+                                          - backendRef
+                                          type: object
+                                          x-kubernetes-validations:
+                                          - message: Only one of percent or fraction
+                                              may be specified in HTTPRequestMirrorFilter
+                                            rule: '!(has(self.percent) && has(self.fraction))'
+                                        requestRedirect:
+                                          properties:
+                                            hostname:
+                                              maxLength: 253
+                                              minLength: 1
+                                              pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                              type: string
+                                            path:
+                                              properties:
+                                                replaceFullPath:
+                                                  maxLength: 1024
+                                                  type: string
+                                                replacePrefixMatch:
+                                                  maxLength: 1024
+                                                  type: string
+                                                type:
+                                                  enum:
+                                                  - ReplaceFullPath
+                                                  - ReplacePrefixMatch
+                                                  type: string
+                                              required:
+                                              - type
+                                              type: object
+                                              x-kubernetes-validations:
+                                              - message: replaceFullPath must be specified
+                                                  when type is set to 'ReplaceFullPath'
+                                                rule: 'self.type == ''ReplaceFullPath''
+                                                  ? has(self.replaceFullPath) : true'
+                                              - message: type must be 'ReplaceFullPath'
+                                                  when replaceFullPath is set
+                                                rule: 'has(self.replaceFullPath) ?
+                                                  self.type == ''ReplaceFullPath''
+                                                  : true'
+                                              - message: replacePrefixMatch must be
+                                                  specified when type is set to 'ReplacePrefixMatch'
+                                                rule: 'self.type == ''ReplacePrefixMatch''
+                                                  ? has(self.replacePrefixMatch) :
+                                                  true'
+                                              - message: type must be 'ReplacePrefixMatch'
+                                                  when replacePrefixMatch is set
+                                                rule: 'has(self.replacePrefixMatch)
+                                                  ? self.type == ''ReplacePrefixMatch''
+                                                  : true'
+                                            port:
+                                              format: int32
+                                              maximum: 65535
+                                              minimum: 1
+                                              type: integer
+                                            scheme:
+                                              enum:
+                                              - http
+                                              - https
+                                              type: string
+                                            statusCode:
+                                              default: 302
+                                              enum:
+                                              - 301
+                                              - 302
+                                              - 303
+                                              - 307
+                                              - 308
+                                              type: integer
+                                          type: object
+                                        responseHeaderModifier:
+                                          properties:
+                                            add:
+                                              items:
+                                                properties:
+                                                  name:
+                                                    maxLength: 256
+                                                    minLength: 1
+                                                    pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    minLength: 1
+                                                    type: string
+                                                required:
+                                                - name
+                                                - value
+                                                type: object
+                                              maxItems: 16
+                                              type: array
+                                              x-kubernetes-list-map-keys:
+                                              - name
+                                              x-kubernetes-list-type: map
+                                            remove:
+                                              items:
+                                                type: string
+                                              maxItems: 16
+                                              type: array
+                                              x-kubernetes-list-type: set
+                                            set:
+                                              items:
+                                                properties:
+                                                  name:
+                                                    maxLength: 256
+                                                    minLength: 1
+                                                    pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                                    type: string
+                                                  value:
+                                                    maxLength: 4096
+                                                    minLength: 1
+                                                    type: string
+                                                required:
+                                                - name
+                                                - value
+                                                type: object
+                                              maxItems: 16
+                                              type: array
+                                              x-kubernetes-list-map-keys:
+                                              - name
+                                              x-kubernetes-list-type: map
+                                          type: object
+                                        type:
+                                          enum:
+                                          - RequestHeaderModifier
+                                          - ResponseHeaderModifier
+                                          - RequestMirror
+                                          - RequestRedirect
+                                          - URLRewrite
+                                          - ExtensionRef
+                                          - CORS
+                                          type: string
+                                        urlRewrite:
+                                          properties:
+                                            hostname:
+                                              maxLength: 253
+                                              minLength: 1
+                                              pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                              type: string
+                                            path:
+                                              properties:
+                                                replaceFullPath:
+                                                  maxLength: 1024
+                                                  type: string
+                                                replacePrefixMatch:
+                                                  maxLength: 1024
+                                                  type: string
+                                                type:
+                                                  enum:
+                                                  - ReplaceFullPath
+                                                  - ReplacePrefixMatch
+                                                  type: string
+                                              required:
+                                              - type
+                                              type: object
+                                              x-kubernetes-validations:
+                                              - message: replaceFullPath must be specified
+                                                  when type is set to 'ReplaceFullPath'
+                                                rule: 'self.type == ''ReplaceFullPath''
+                                                  ? has(self.replaceFullPath) : true'
+                                              - message: type must be 'ReplaceFullPath'
+                                                  when replaceFullPath is set
+                                                rule: 'has(self.replaceFullPath) ?
+                                                  self.type == ''ReplaceFullPath''
+                                                  : true'
+                                              - message: replacePrefixMatch must be
+                                                  specified when type is set to 'ReplacePrefixMatch'
+                                                rule: 'self.type == ''ReplacePrefixMatch''
+                                                  ? has(self.replacePrefixMatch) :
+                                                  true'
+                                              - message: type must be 'ReplacePrefixMatch'
+                                                  when replacePrefixMatch is set
+                                                rule: 'has(self.replacePrefixMatch)
+                                                  ? self.type == ''ReplacePrefixMatch''
+                                                  : true'
+                                          type: object
+                                      required:
+                                      - type
+                                      type: object
+                                      x-kubernetes-validations:
+                                      - message: filter.cors must be nil if the filter.type
+                                          is not CORS
+                                        rule: '!(has(self.cors) && self.type != ''CORS'')'
+                                      - message: filter.cors must be specified for
+                                          CORS filter.type
+                                        rule: '!(!has(self.cors) && self.type == ''CORS'')'
+                                      - message: filter.requestHeaderModifier must
+                                          be nil if the filter.type is not RequestHeaderModifier
+                                        rule: '!(has(self.requestHeaderModifier) &&
+                                          self.type != ''RequestHeaderModifier'')'
+                                      - message: filter.requestHeaderModifier must
+                                          be specified for RequestHeaderModifier filter.type
+                                        rule: '!(!has(self.requestHeaderModifier)
+                                          && self.type == ''RequestHeaderModifier'')'
+                                      - message: filter.responseHeaderModifier must
+                                          be nil if the filter.type is not ResponseHeaderModifier
+                                        rule: '!(has(self.responseHeaderModifier)
+                                          && self.type != ''ResponseHeaderModifier'')'
+                                      - message: filter.responseHeaderModifier must
+                                          be specified for ResponseHeaderModifier
+                                          filter.type
+                                        rule: '!(!has(self.responseHeaderModifier)
+                                          && self.type == ''ResponseHeaderModifier'')'
+                                      - message: filter.requestMirror must be nil
+                                          if the filter.type is not RequestMirror
+                                        rule: '!(has(self.requestMirror) && self.type
+                                          != ''RequestMirror'')'
+                                      - message: filter.requestMirror must be specified
+                                          for RequestMirror filter.type
+                                        rule: '!(!has(self.requestMirror) && self.type
+                                          == ''RequestMirror'')'
+                                      - message: filter.requestRedirect must be nil
+                                          if the filter.type is not RequestRedirect
+                                        rule: '!(has(self.requestRedirect) && self.type
+                                          != ''RequestRedirect'')'
+                                      - message: filter.requestRedirect must be specified
+                                          for RequestRedirect filter.type
+                                        rule: '!(!has(self.requestRedirect) && self.type
+                                          == ''RequestRedirect'')'
+                                      - message: filter.urlRewrite must be nil if
+                                          the filter.type is not URLRewrite
+                                        rule: '!(has(self.urlRewrite) && self.type
+                                          != ''URLRewrite'')'
+                                      - message: filter.urlRewrite must be specified
+                                          for URLRewrite filter.type
+                                        rule: '!(!has(self.urlRewrite) && self.type
+                                          == ''URLRewrite'')'
+                                      - message: filter.extensionRef must be nil if
+                                          the filter.type is not ExtensionRef
+                                        rule: '!(has(self.extensionRef) && self.type
+                                          != ''ExtensionRef'')'
+                                      - message: filter.extensionRef must be specified
+                                          for ExtensionRef filter.type
+                                        rule: '!(!has(self.extensionRef) && self.type
+                                          == ''ExtensionRef'')'
+                                    maxItems: 16
+                                    type: array
+                                    x-kubernetes-list-type: atomic
+                                    x-kubernetes-validations:
+                                    - message: May specify either httpRouteFilterRequestRedirect
+                                        or httpRouteFilterRequestRewrite, but not
+                                        both
+                                      rule: '!(self.exists(f, f.type == ''RequestRedirect'')
+                                        && self.exists(f, f.type == ''URLRewrite''))'
+                                    - message: CORS filter cannot be repeated
+                                      rule: self.filter(f, f.type == 'CORS').size()
+                                        <= 1
+                                    - message: RequestHeaderModifier filter cannot
+                                        be repeated
+                                      rule: self.filter(f, f.type == 'RequestHeaderModifier').size()
+                                        <= 1
+                                    - message: ResponseHeaderModifier filter cannot
+                                        be repeated
+                                      rule: self.filter(f, f.type == 'ResponseHeaderModifier').size()
+                                        <= 1
+                                    - message: RequestRedirect filter cannot be repeated
+                                      rule: self.filter(f, f.type == 'RequestRedirect').size()
+                                        <= 1
+                                    - message: URLRewrite filter cannot be repeated
+                                      rule: self.filter(f, f.type == 'URLRewrite').size()
+                                        <= 1
+                                  group:
+                                    default: ""
+                                    maxLength: 253
+                                    pattern: ^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                    type: string
+                                  kind:
+                                    default: Service
+                                    maxLength: 63
+                                    minLength: 1
+                                    pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                    type: string
+                                  name:
+                                    maxLength: 253
+                                    minLength: 1
+                                    type: string
+                                  namespace:
+                                    maxLength: 63
+                                    minLength: 1
+                                    pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                                    type: string
+                                  port:
+                                    format: int32
+                                    maximum: 65535
+                                    minimum: 1
+                                    type: integer
+                                  weight:
+                                    default: 1
+                                    format: int32
+                                    maximum: 1000000
+                                    minimum: 0
+                                    type: integer
+                                required:
+                                - name
+                                type: object
+                                x-kubernetes-validations:
+                                - message: Must have port for Service reference
+                                  rule: '(size(self.group) == 0 && self.kind == ''Service'')
+                                    ? has(self.port) : true'
+                              maxItems: 16
+                              type: array
+                              x-kubernetes-list-type: atomic
+                            filters:
+                              items:
+                                properties:
+                                  cors:
+                                    properties:
+                                      allowCredentials:
+                                        type: boolean
+                                      allowHeaders:
+                                        items:
+                                          maxLength: 256
+                                          minLength: 1
+                                          pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                          type: string
+                                        maxItems: 64
+                                        type: array
+                                        x-kubernetes-list-type: set
+                                        x-kubernetes-validations:
+                                        - message: AllowHeaders cannot contain '*'
+                                            alongside other methods
+                                          rule: '!(''*'' in self && self.size() >
+                                            1)'
+                                      allowMethods:
+                                        items:
+                                          enum:
+                                          - GET
+                                          - HEAD
+                                          - POST
+                                          - PUT
+                                          - DELETE
+                                          - CONNECT
+                                          - OPTIONS
+                                          - TRACE
+                                          - PATCH
+                                          - '*'
+                                          type: string
+                                        maxItems: 9
+                                        type: array
+                                        x-kubernetes-list-type: set
+                                        x-kubernetes-validations:
+                                        - message: AllowMethods cannot contain '*'
+                                            alongside other methods
+                                          rule: '!(''*'' in self && self.size() >
+                                            1)'
+                                      allowOrigins:
+                                        items:
+                                          maxLength: 253
+                                          minLength: 1
+                                          pattern: (^\*$)|(^(http(s)?):\/\/(((\*\.)?([a-zA-Z0-9\-]+\.)*[a-zA-Z0-9-]+|\*)(:([0-9]{1,5}))?)$)
+                                          type: string
+                                        maxItems: 64
+                                        type: array
+                                        x-kubernetes-list-type: set
+                                        x-kubernetes-validations:
+                                        - message: AllowOrigins cannot contain '*'
+                                            alongside other origins
+                                          rule: '!(''*'' in self && self.size() >
+                                            1)'
+                                      exposeHeaders:
+                                        items:
+                                          maxLength: 256
+                                          minLength: 1
+                                          pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                          type: string
+                                        maxItems: 64
+                                        type: array
+                                        x-kubernetes-list-type: set
+                                      maxAge:
+                                        default: 5
+                                        format: int32
+                                        minimum: 1
+                                        type: integer
+                                    type: object
+                                  extensionRef:
+                                    properties:
+                                      group:
+                                        maxLength: 253
+                                        pattern: ^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                        type: string
+                                      kind:
+                                        maxLength: 63
+                                        minLength: 1
+                                        pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                        type: string
+                                      name:
+                                        maxLength: 253
+                                        minLength: 1
+                                        type: string
+                                    required:
+                                    - group
+                                    - kind
+                                    - name
+                                    type: object
+                                  externalAuth:
+                                    properties:
+                                      backendRef:
+                                        properties:
+                                          group:
+                                            default: ""
+                                            maxLength: 253
+                                            pattern: ^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                            type: string
+                                          kind:
+                                            default: Service
+                                            maxLength: 63
+                                            minLength: 1
+                                            pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                            type: string
+                                          name:
+                                            maxLength: 253
+                                            minLength: 1
+                                            type: string
+                                          namespace:
+                                            maxLength: 63
+                                            minLength: 1
+                                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                                            type: string
+                                          port:
+                                            format: int32
+                                            maximum: 65535
+                                            minimum: 1
+                                            type: integer
+                                        required:
+                                        - name
+                                        type: object
+                                        x-kubernetes-validations:
+                                        - message: Must have port for Service reference
+                                          rule: '(size(self.group) == 0 && self.kind
+                                            == ''Service'') ? has(self.port) : true'
+                                      forwardBody:
+                                        properties:
+                                          maxSize:
+                                            type: integer
+                                        type: object
+                                      grpc:
+                                        properties:
+                                          allowedHeaders:
+                                            items:
+                                              type: string
+                                            maxItems: 64
+                                            type: array
+                                            x-kubernetes-list-type: set
+                                        type: object
+                                      http:
+                                        properties:
+                                          allowedHeaders:
+                                            items:
+                                              type: string
+                                            maxItems: 64
+                                            type: array
+                                            x-kubernetes-list-type: set
+                                          allowedResponseHeaders:
+                                            items:
+                                              type: string
+                                            maxItems: 64
+                                            type: array
+                                            x-kubernetes-list-type: set
+                                          path:
+                                            maxLength: 1024
+                                            pattern: ^(?:[-A-Za-z0-9/._~!$&'()*+,;=:@]|[%][0-9a-fA-F]{2})+$
+                                            type: string
+                                        type: object
+                                      protocol:
+                                        enum:
+                                        - HTTP
+                                        - GRPC
+                                        type: string
+                                    required:
+                                    - backendRef
+                                    - protocol
+                                    type: object
+                                    x-kubernetes-validations:
+                                    - message: grpc must be specified when protocol
+                                        is set to 'GRPC'
+                                      rule: 'self.protocol == ''GRPC'' ? has(self.grpc)
+                                        : true'
+                                    - message: protocol must be 'GRPC' when grpc is
+                                        set
+                                      rule: 'has(self.grpc) ? self.protocol == ''GRPC''
+                                        : true'
+                                    - message: http must be specified when protocol
+                                        is set to 'HTTP'
+                                      rule: 'self.protocol == ''HTTP'' ? has(self.http)
+                                        : true'
+                                    - message: protocol must be 'HTTP' when http is
+                                        set
+                                      rule: 'has(self.http) ? self.protocol == ''HTTP''
+                                        : true'
+                                  requestHeaderModifier:
+                                    properties:
+                                      add:
+                                        items:
+                                          properties:
+                                            name:
+                                              maxLength: 256
+                                              minLength: 1
+                                              pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                              type: string
+                                            value:
+                                              maxLength: 4096
+                                              minLength: 1
+                                              type: string
+                                          required:
+                                          - name
+                                          - value
+                                          type: object
+                                        maxItems: 16
+                                        type: array
+                                        x-kubernetes-list-map-keys:
+                                        - name
+                                        x-kubernetes-list-type: map
+                                      remove:
+                                        items:
+                                          type: string
+                                        maxItems: 16
+                                        type: array
+                                        x-kubernetes-list-type: set
+                                      set:
+                                        items:
+                                          properties:
+                                            name:
+                                              maxLength: 256
+                                              minLength: 1
+                                              pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                              type: string
+                                            value:
+                                              maxLength: 4096
+                                              minLength: 1
+                                              type: string
+                                          required:
+                                          - name
+                                          - value
+                                          type: object
+                                        maxItems: 16
+                                        type: array
+                                        x-kubernetes-list-map-keys:
+                                        - name
+                                        x-kubernetes-list-type: map
+                                    type: object
+                                  requestMirror:
+                                    properties:
+                                      backendRef:
+                                        properties:
+                                          group:
+                                            default: ""
+                                            maxLength: 253
+                                            pattern: ^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                            type: string
+                                          kind:
+                                            default: Service
+                                            maxLength: 63
+                                            minLength: 1
+                                            pattern: ^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$
+                                            type: string
+                                          name:
+                                            maxLength: 253
+                                            minLength: 1
+                                            type: string
+                                          namespace:
+                                            maxLength: 63
+                                            minLength: 1
+                                            pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+                                            type: string
+                                          port:
+                                            format: int32
+                                            maximum: 65535
+                                            minimum: 1
+                                            type: integer
+                                        required:
+                                        - name
+                                        type: object
+                                        x-kubernetes-validations:
+                                        - message: Must have port for Service reference
+                                          rule: '(size(self.group) == 0 && self.kind
+                                            == ''Service'') ? has(self.port) : true'
+                                      fraction:
+                                        properties:
+                                          denominator:
+                                            default: 100
+                                            format: int32
+                                            minimum: 1
+                                            type: integer
+                                          numerator:
+                                            format: int32
+                                            minimum: 0
+                                            type: integer
+                                        required:
+                                        - numerator
+                                        type: object
+                                        x-kubernetes-validations:
+                                        - message: numerator must be less than or
+                                            equal to denominator
+                                          rule: self.numerator <= self.denominator
+                                      percent:
+                                        format: int32
+                                        maximum: 100
+                                        minimum: 0
+                                        type: integer
+                                    required:
+                                    - backendRef
+                                    type: object
+                                    x-kubernetes-validations:
+                                    - message: Only one of percent or fraction may
+                                        be specified in HTTPRequestMirrorFilter
+                                      rule: '!(has(self.percent) && has(self.fraction))'
+                                  requestRedirect:
+                                    properties:
+                                      hostname:
+                                        maxLength: 253
+                                        minLength: 1
+                                        pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                        type: string
+                                      path:
+                                        properties:
+                                          replaceFullPath:
+                                            maxLength: 1024
+                                            type: string
+                                          replacePrefixMatch:
+                                            maxLength: 1024
+                                            type: string
+                                          type:
+                                            enum:
+                                            - ReplaceFullPath
+                                            - ReplacePrefixMatch
+                                            type: string
+                                        required:
+                                        - type
+                                        type: object
+                                        x-kubernetes-validations:
+                                        - message: replaceFullPath must be specified
+                                            when type is set to 'ReplaceFullPath'
+                                          rule: 'self.type == ''ReplaceFullPath''
+                                            ? has(self.replaceFullPath) : true'
+                                        - message: type must be 'ReplaceFullPath'
+                                            when replaceFullPath is set
+                                          rule: 'has(self.replaceFullPath) ? self.type
+                                            == ''ReplaceFullPath'' : true'
+                                        - message: replacePrefixMatch must be specified
+                                            when type is set to 'ReplacePrefixMatch'
+                                          rule: 'self.type == ''ReplacePrefixMatch''
+                                            ? has(self.replacePrefixMatch) : true'
+                                        - message: type must be 'ReplacePrefixMatch'
+                                            when replacePrefixMatch is set
+                                          rule: 'has(self.replacePrefixMatch) ? self.type
+                                            == ''ReplacePrefixMatch'' : true'
+                                      port:
+                                        format: int32
+                                        maximum: 65535
+                                        minimum: 1
+                                        type: integer
+                                      scheme:
+                                        enum:
+                                        - http
+                                        - https
+                                        type: string
+                                      statusCode:
+                                        default: 302
+                                        enum:
+                                        - 301
+                                        - 302
+                                        - 303
+                                        - 307
+                                        - 308
+                                        type: integer
+                                    type: object
+                                  responseHeaderModifier:
+                                    properties:
+                                      add:
+                                        items:
+                                          properties:
+                                            name:
+                                              maxLength: 256
+                                              minLength: 1
+                                              pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                              type: string
+                                            value:
+                                              maxLength: 4096
+                                              minLength: 1
+                                              type: string
+                                          required:
+                                          - name
+                                          - value
+                                          type: object
+                                        maxItems: 16
+                                        type: array
+                                        x-kubernetes-list-map-keys:
+                                        - name
+                                        x-kubernetes-list-type: map
+                                      remove:
+                                        items:
+                                          type: string
+                                        maxItems: 16
+                                        type: array
+                                        x-kubernetes-list-type: set
+                                      set:
+                                        items:
+                                          properties:
+                                            name:
+                                              maxLength: 256
+                                              minLength: 1
+                                              pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                              type: string
+                                            value:
+                                              maxLength: 4096
+                                              minLength: 1
+                                              type: string
+                                          required:
+                                          - name
+                                          - value
+                                          type: object
+                                        maxItems: 16
+                                        type: array
+                                        x-kubernetes-list-map-keys:
+                                        - name
+                                        x-kubernetes-list-type: map
+                                    type: object
+                                  type:
+                                    enum:
+                                    - RequestHeaderModifier
+                                    - ResponseHeaderModifier
+                                    - RequestMirror
+                                    - RequestRedirect
+                                    - URLRewrite
+                                    - ExtensionRef
+                                    - CORS
+                                    type: string
+                                  urlRewrite:
+                                    properties:
+                                      hostname:
+                                        maxLength: 253
+                                        minLength: 1
+                                        pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                                        type: string
+                                      path:
+                                        properties:
+                                          replaceFullPath:
+                                            maxLength: 1024
+                                            type: string
+                                          replacePrefixMatch:
+                                            maxLength: 1024
+                                            type: string
+                                          type:
+                                            enum:
+                                            - ReplaceFullPath
+                                            - ReplacePrefixMatch
+                                            type: string
+                                        required:
+                                        - type
+                                        type: object
+                                        x-kubernetes-validations:
+                                        - message: replaceFullPath must be specified
+                                            when type is set to 'ReplaceFullPath'
+                                          rule: 'self.type == ''ReplaceFullPath''
+                                            ? has(self.replaceFullPath) : true'
+                                        - message: type must be 'ReplaceFullPath'
+                                            when replaceFullPath is set
+                                          rule: 'has(self.replaceFullPath) ? self.type
+                                            == ''ReplaceFullPath'' : true'
+                                        - message: replacePrefixMatch must be specified
+                                            when type is set to 'ReplacePrefixMatch'
+                                          rule: 'self.type == ''ReplacePrefixMatch''
+                                            ? has(self.replacePrefixMatch) : true'
+                                        - message: type must be 'ReplacePrefixMatch'
+                                            when replacePrefixMatch is set
+                                          rule: 'has(self.replacePrefixMatch) ? self.type
+                                            == ''ReplacePrefixMatch'' : true'
+                                    type: object
+                                required:
+                                - type
+                                type: object
+                                x-kubernetes-validations:
+                                - message: filter.cors must be nil if the filter.type
+                                    is not CORS
+                                  rule: '!(has(self.cors) && self.type != ''CORS'')'
+                                - message: filter.cors must be specified for CORS
+                                    filter.type
+                                  rule: '!(!has(self.cors) && self.type == ''CORS'')'
+                                - message: filter.requestHeaderModifier must be nil
+                                    if the filter.type is not RequestHeaderModifier
+                                  rule: '!(has(self.requestHeaderModifier) && self.type
+                                    != ''RequestHeaderModifier'')'
+                                - message: filter.requestHeaderModifier must be specified
+                                    for RequestHeaderModifier filter.type
+                                  rule: '!(!has(self.requestHeaderModifier) && self.type
+                                    == ''RequestHeaderModifier'')'
+                                - message: filter.responseHeaderModifier must be nil
+                                    if the filter.type is not ResponseHeaderModifier
+                                  rule: '!(has(self.responseHeaderModifier) && self.type
+                                    != ''ResponseHeaderModifier'')'
+                                - message: filter.responseHeaderModifier must be specified
+                                    for ResponseHeaderModifier filter.type
+                                  rule: '!(!has(self.responseHeaderModifier) && self.type
+                                    == ''ResponseHeaderModifier'')'
+                                - message: filter.requestMirror must be nil if the
+                                    filter.type is not RequestMirror
+                                  rule: '!(has(self.requestMirror) && self.type !=
+                                    ''RequestMirror'')'
+                                - message: filter.requestMirror must be specified
+                                    for RequestMirror filter.type
+                                  rule: '!(!has(self.requestMirror) && self.type ==
+                                    ''RequestMirror'')'
+                                - message: filter.requestRedirect must be nil if the
+                                    filter.type is not RequestRedirect
+                                  rule: '!(has(self.requestRedirect) && self.type
+                                    != ''RequestRedirect'')'
+                                - message: filter.requestRedirect must be specified
+                                    for RequestRedirect filter.type
+                                  rule: '!(!has(self.requestRedirect) && self.type
+                                    == ''RequestRedirect'')'
+                                - message: filter.urlRewrite must be nil if the filter.type
+                                    is not URLRewrite
+                                  rule: '!(has(self.urlRewrite) && self.type != ''URLRewrite'')'
+                                - message: filter.urlRewrite must be specified for
+                                    URLRewrite filter.type
+                                  rule: '!(!has(self.urlRewrite) && self.type == ''URLRewrite'')'
+                                - message: filter.extensionRef must be nil if the
+                                    filter.type is not ExtensionRef
+                                  rule: '!(has(self.extensionRef) && self.type !=
+                                    ''ExtensionRef'')'
+                                - message: filter.extensionRef must be specified for
+                                    ExtensionRef filter.type
+                                  rule: '!(!has(self.extensionRef) && self.type ==
+                                    ''ExtensionRef'')'
+                              maxItems: 16
+                              type: array
+                              x-kubernetes-list-type: atomic
+                              x-kubernetes-validations:
+                              - message: May specify either httpRouteFilterRequestRedirect
+                                  or httpRouteFilterRequestRewrite, but not both
+                                rule: '!(self.exists(f, f.type == ''RequestRedirect'')
+                                  && self.exists(f, f.type == ''URLRewrite''))'
+                              - message: CORS filter cannot be repeated
+                                rule: self.filter(f, f.type == 'CORS').size() <= 1
+                              - message: RequestHeaderModifier filter cannot be repeated
+                                rule: self.filter(f, f.type == 'RequestHeaderModifier').size()
+                                  <= 1
+                              - message: ResponseHeaderModifier filter cannot be repeated
+                                rule: self.filter(f, f.type == 'ResponseHeaderModifier').size()
+                                  <= 1
+                              - message: RequestRedirect filter cannot be repeated
+                                rule: self.filter(f, f.type == 'RequestRedirect').size()
+                                  <= 1
+                              - message: URLRewrite filter cannot be repeated
+                                rule: self.filter(f, f.type == 'URLRewrite').size()
+                                  <= 1
+                            matches:
+                              default:
+                              - path:
+                                  type: PathPrefix
+                                  value: /
+                              items:
+                                properties:
+                                  headers:
+                                    items:
+                                      properties:
+                                        name:
+                                          maxLength: 256
+                                          minLength: 1
+                                          pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                          type: string
+                                        type:
+                                          default: Exact
+                                          enum:
+                                          - Exact
+                                          - RegularExpression
+                                          type: string
+                                        value:
+                                          maxLength: 4096
+                                          minLength: 1
+                                          type: string
+                                      required:
+                                      - name
+                                      - value
+                                      type: object
+                                    maxItems: 16
+                                    type: array
+                                    x-kubernetes-list-map-keys:
+                                    - name
+                                    x-kubernetes-list-type: map
+                                  method:
+                                    enum:
+                                    - GET
+                                    - HEAD
+                                    - POST
+                                    - PUT
+                                    - DELETE
+                                    - CONNECT
+                                    - OPTIONS
+                                    - TRACE
+                                    - PATCH
+                                    type: string
+                                  path:
+                                    default:
+                                      type: PathPrefix
+                                      value: /
+                                    properties:
+                                      type:
+                                        default: PathPrefix
+                                        enum:
+                                        - Exact
+                                        - PathPrefix
+                                        - RegularExpression
+                                        type: string
+                                      value:
+                                        default: /
+                                        maxLength: 1024
+                                        type: string
+                                    type: object
+                                    x-kubernetes-validations:
+                                    - message: value must be an absolute path and
+                                        start with '/' when type one of ['Exact',
+                                        'PathPrefix']
+                                      rule: '(self.type in [''Exact'',''PathPrefix''])
+                                        ? self.value.startsWith(''/'') : true'
+                                    - message: must not contain '//' when type one
+                                        of ['Exact', 'PathPrefix']
+                                      rule: '(self.type in [''Exact'',''PathPrefix''])
+                                        ? !self.value.contains(''//'') : true'
+                                    - message: must not contain '/./' when type one
+                                        of ['Exact', 'PathPrefix']
+                                      rule: '(self.type in [''Exact'',''PathPrefix''])
+                                        ? !self.value.contains(''/./'') : true'
+                                    - message: must not contain '/../' when type one
+                                        of ['Exact', 'PathPrefix']
+                                      rule: '(self.type in [''Exact'',''PathPrefix''])
+                                        ? !self.value.contains(''/../'') : true'
+                                    - message: must not contain '%2f' when type one
+                                        of ['Exact', 'PathPrefix']
+                                      rule: '(self.type in [''Exact'',''PathPrefix''])
+                                        ? !self.value.contains(''%2f'') : true'
+                                    - message: must not contain '%2F' when type one
+                                        of ['Exact', 'PathPrefix']
+                                      rule: '(self.type in [''Exact'',''PathPrefix''])
+                                        ? !self.value.contains(''%2F'') : true'
+                                    - message: must not contain '#' when type one
+                                        of ['Exact', 'PathPrefix']
+                                      rule: '(self.type in [''Exact'',''PathPrefix''])
+                                        ? !self.value.contains(''#'') : true'
+                                    - message: must not end with '/..' when type one
+                                        of ['Exact', 'PathPrefix']
+                                      rule: '(self.type in [''Exact'',''PathPrefix''])
+                                        ? !self.value.endsWith(''/..'') : true'
+                                    - message: must not end with '/.' when type one
+                                        of ['Exact', 'PathPrefix']
+                                      rule: '(self.type in [''Exact'',''PathPrefix''])
+                                        ? !self.value.endsWith(''/.'') : true'
+                                    - message: type must be one of ['Exact', 'PathPrefix',
+                                        'RegularExpression']
+                                      rule: self.type in ['Exact','PathPrefix'] ||
+                                        self.type == 'RegularExpression'
+                                    - message: must only contain valid characters
+                                        (matching ^(?:[-A-Za-z0-9/._~!$&'()*+,;=:@]|[%][0-9a-fA-F]{2})+$)
+                                        for types ['Exact', 'PathPrefix']
+                                      rule: '(self.type in [''Exact'',''PathPrefix''])
+                                        ? self.value.matches(r"""^(?:[-A-Za-z0-9/._~!$&''()*+,;=:@]|[%][0-9a-fA-F]{2})+$""")
+                                        : true'
+                                  queryParams:
+                                    items:
+                                      properties:
+                                        name:
+                                          maxLength: 256
+                                          minLength: 1
+                                          pattern: ^[A-Za-z0-9!#$%&'*+\-.^_\x60|~]+$
+                                          type: string
+                                        type:
+                                          default: Exact
+                                          enum:
+                                          - Exact
+                                          - RegularExpression
+                                          type: string
+                                        value:
+                                          maxLength: 1024
+                                          minLength: 1
+                                          type: string
+                                      required:
+                                      - name
+                                      - value
+                                      type: object
+                                    maxItems: 16
+                                    type: array
+                                    x-kubernetes-list-map-keys:
+                                    - name
+                                    x-kubernetes-list-type: map
+                                type: object
+                              maxItems: 64
+                              type: array
+                              x-kubernetes-list-type: atomic
+                            name:
+                              maxLength: 253
+                              minLength: 1
+                              pattern: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$
+                              type: string
+                            retry:
+                              properties:
+                                attempts:
+                                  minimum: 1
+                                  type: integer
+                                backoff:
+                                  pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
+                                  type: string
+                                codes:
+                                  items:
+                                    maximum: 599
+                                    minimum: 400
+                                    type: integer
+                                  type: array
+                                  x-kubernetes-list-type: set
+                              type: object
+                            sessionPersistence:
+                              properties:
+                                absoluteTimeout:
+                                  pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
+                                  type: string
+                                cookieConfig:
+                                  properties:
+                                    lifetimeType:
+                                      default: Session
+                                      enum:
+                                      - Permanent
+                                      - Session
+                                      type: string
+                                  type: object
+                                sessionName:
+                                  maxLength: 128
+                                  type: string
+                                type:
+                                  default: Cookie
+                                  enum:
+                                  - Cookie
+                                  - Header
+                                  type: string
+                              type: object
+                              x-kubernetes-validations:
+                              - message: AbsoluteTimeout must be specified when cookie
+                                  lifetimeType is Permanent
+                                rule: '!has(self.cookieConfig) || !has(self.cookieConfig.lifetimeType)
+                                  || self.cookieConfig.lifetimeType != ''Permanent''
+                                  || has(self.absoluteTimeout)'
+                              - message: cookieConfig can only be set with type Cookie
+                                rule: '!has(self.cookieConfig) || self.type == ''Cookie'''
+                            timeouts:
+                              properties:
+                                backendRequest:
+                                  pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
+                                  type: string
+                                request:
+                                  pattern: ^([0-9]{1,5}(h|m|s|ms)){1,4}$
+                                  type: string
+                              type: object
+                              x-kubernetes-validations:
+                              - message: backendRequest timeout cannot be longer than
+                                  request timeout
+                                rule: '!(has(self.request) && has(self.backendRequest)
+                                  && duration(self.request) != duration(''0s'') &&
+                                  duration(self.backendRequest) > duration(self.request))'
+                          type: object
+                          x-kubernetes-validations:
+                          - message: RequestRedirect filter must not be used together
+                              with backendRefs
+                            rule: '(has(self.backendRefs) && size(self.backendRefs)
+                              > 0) ? (!has(self.filters) || self.filters.all(f, !has(f.requestRedirect))):
+                              true'
+                          - message: When using RequestRedirect filter with path.replacePrefixMatch,
+                              exactly one PathPrefix match must be specified
+                            rule: '(has(self.filters) && self.filters.exists_one(f,
+                              has(f.requestRedirect) && has(f.requestRedirect.path)
+                              && f.requestRedirect.path.type == ''ReplacePrefixMatch''
+                              && has(f.requestRedirect.path.replacePrefixMatch)))
+                              ? ((size(self.matches) != 1 || !has(self.matches[0].path)
+                              || self.matches[0].path.type != ''PathPrefix'') ? false
+                              : true) : true'
+                          - message: When using URLRewrite filter with path.replacePrefixMatch,
+                              exactly one PathPrefix match must be specified
+                            rule: '(has(self.filters) && self.filters.exists_one(f,
+                              has(f.urlRewrite) && has(f.urlRewrite.path) && f.urlRewrite.path.type
+                              == ''ReplacePrefixMatch'' && has(f.urlRewrite.path.replacePrefixMatch)))
+                              ? ((size(self.matches) != 1 || !has(self.matches[0].path)
+                              || self.matches[0].path.type != ''PathPrefix'') ? false
+                              : true) : true'
+                          - message: Within backendRefs, when using RequestRedirect
+                              filter with path.replacePrefixMatch, exactly one PathPrefix
+                              match must be specified
+                            rule: '(has(self.backendRefs) && self.backendRefs.exists_one(b,
+                              (has(b.filters) && b.filters.exists_one(f, has(f.requestRedirect)
+                              && has(f.requestRedirect.path) && f.requestRedirect.path.type
+                              == ''ReplacePrefixMatch'' && has(f.requestRedirect.path.replacePrefixMatch)))
+                              )) ? ((size(self.matches) != 1 || !has(self.matches[0].path)
+                              || self.matches[0].path.type != ''PathPrefix'') ? false
+                              : true) : true'
+                          - message: Within backendRefs, When using URLRewrite filter
+                              with path.replacePrefixMatch, exactly one PathPrefix
+                              match must be specified
+                            rule: '(has(self.backendRefs) && self.backendRefs.exists_one(b,
+                              (has(b.filters) && b.filters.exists_one(f, has(f.urlRewrite)
+                              && has(f.urlRewrite.path) && f.urlRewrite.path.type
+                              == ''ReplacePrefixMatch'' && has(f.urlRewrite.path.replacePrefixMatch)))
+                              )) ? ((size(self.matches) != 1 || !has(self.matches[0].path)
+                              || self.matches[0].path.type != ''PathPrefix'') ? false
+                              : true) : true'
+                        maxItems: 16
+                        minItems: 1
+                        type: array
+                        x-kubernetes-list-type: atomic
+                        x-kubernetes-validations:
+                        - message: While 16 rules and 64 matches per rule are allowed,
+                            the total number of matches across all rules in a route
+                            must be less than 128
+                          rule: '(self.size() > 0 ? self[0].matches.size() : 0) +
+                            (self.size() > 1 ? self[1].matches.size() : 0) + (self.size()
+                            > 2 ? self[2].matches.size() : 0) + (self.size() > 3 ?
+                            self[3].matches.size() : 0) + (self.size() > 4 ? self[4].matches.size()
+                            : 0) + (self.size() > 5 ? self[5].matches.size() : 0)
+                            + (self.size() > 6 ? self[6].matches.size() : 0) + (self.size()
+                            > 7 ? self[7].matches.size() : 0) + (self.size() > 8 ?
+                            self[8].matches.size() : 0) + (self.size() > 9 ? self[9].matches.size()
+                            : 0) + (self.size() > 10 ? self[10].matches.size() : 0)
+                            + (self.size() > 11 ? self[11].matches.size() : 0) + (self.size()
+                            > 12 ? self[12].matches.size() : 0) + (self.size() > 13
+                            ? self[13].matches.size() : 0) + (self.size() > 14 ? self[14].matches.size()
+                            : 0) + (self.size() > 15 ? self[15].matches.size() : 0)
+                            <= 128'
+                      useDefaultGateways:
+                        enum:
+                        - All
+                        - None
+                        type: string
+                    type: object
+                type: object
               image:
                 type: string
               ingress:
@@ -2106,6 +3607,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -2166,6 +3669,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -2210,6 +3715,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -2243,6 +3750,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -2317,6 +3826,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -2350,6 +3861,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -2541,6 +4054,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -2574,6 +4089,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -2635,6 +4152,11 @@ spec:
                         volumeMounts:
                           items:
                             properties:
+                              bindMountOptions:
+                                items:
+                                  type: string
+                                type: array
+                                x-kubernetes-list-type: set
                               mountPath:
                                 type: string
                               mountPropagation:
@@ -2855,6 +4377,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -2915,6 +4439,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -2959,6 +4485,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -2992,6 +4520,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -3066,6 +4596,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -3099,6 +4631,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -3290,6 +4824,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -3323,6 +4859,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -3386,6 +4924,11 @@ spec:
                         volumeMounts:
                           items:
                             properties:
+                              bindMountOptions:
+                                items:
+                                  type: string
+                                type: array
+                                x-kubernetes-list-type: set
                               mountPath:
                                 type: string
                               mountPropagation:
@@ -3612,6 +5155,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -3672,6 +5217,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -3716,6 +5263,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -3749,6 +5298,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -3823,6 +5374,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -3856,6 +5409,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -4047,6 +5602,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -4080,6 +5637,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -4141,6 +5700,11 @@ spec:
                         volumeMounts:
                           items:
                             properties:
+                              bindMountOptions:
+                                items:
+                                  type: string
+                                type: array
+                                x-kubernetes-list-type: set
                               mountPath:
                                 type: string
                               mountPropagation:
@@ -4537,6 +6101,9 @@ spec:
                             defaultMode:
                               format: int32
                               type: integer
+                            defaultUser:
+                              format: int64
+                              type: integer
                             items:
                               items:
                                 properties:
@@ -4547,6 +6114,9 @@ spec:
                                     type: integer
                                   path:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - key
                                 - path
@@ -4587,6 +6157,9 @@ spec:
                             defaultMode:
                               format: int32
                               type: integer
+                            defaultUser:
+                              format: int64
+                              type: integer
                             items:
                               items:
                                 properties:
@@ -4621,6 +6194,9 @@ spec:
                                     - resource
                                     type: object
                                     x-kubernetes-map-type: atomic
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -4631,6 +6207,9 @@ spec:
                           properties:
                             medium:
                               type: string
+                            mode:
+                              format: int32
+                              type: integer
                             sizeLimit:
                               anyOf:
                               - type: integer
@@ -4925,6 +6504,9 @@ spec:
                             defaultMode:
                               format: int32
                               type: integer
+                            defaultUser:
+                              format: int64
+                              type: integer
                             sources:
                               items:
                                 properties:
@@ -4964,6 +6546,9 @@ spec:
                                         type: string
                                       signerName:
                                         type: string
+                                      user:
+                                        format: int64
+                                        type: integer
                                     required:
                                     - path
                                     type: object
@@ -4979,6 +6564,9 @@ spec:
                                               type: integer
                                             path:
                                               type: string
+                                            user:
+                                              format: int64
+                                              type: integer
                                           required:
                                           - key
                                           - path
@@ -5028,6 +6616,9 @@ spec:
                                               - resource
                                               type: object
                                               x-kubernetes-map-type: atomic
+                                            user:
+                                              format: int64
+                                              type: integer
                                           required:
                                           - path
                                           type: object
@@ -5049,6 +6640,9 @@ spec:
                                         type: integer
                                       signerName:
                                         type: string
+                                      user:
+                                        format: int64
+                                        type: integer
                                       userAnnotations:
                                         additionalProperties:
                                           type: string
@@ -5069,6 +6663,9 @@ spec:
                                               type: integer
                                             path:
                                               type: string
+                                            user:
+                                              format: int64
+                                              type: integer
                                           required:
                                           - key
                                           - path
@@ -5091,6 +6688,9 @@ spec:
                                         type: integer
                                       path:
                                         type: string
+                                      user:
+                                        format: int64
+                                        type: integer
                                     required:
                                     - path
                                     type: object
@@ -5188,6 +6788,9 @@ spec:
                             defaultMode:
                               format: int32
                               type: integer
+                            defaultUser:
+                              format: int64
+                              type: integer
                             items:
                               items:
                                 properties:
@@ -5198,6 +6801,9 @@ spec:
                                     type: integer
                                   path:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - key
                                 - path
@@ -5409,6 +7015,8 @@ spec:
                                 - type: integer
                                 - type: string
                                 x-kubernetes-int-or-string: true
+                              protocol:
+                                type: string
                               scheme:
                                 type: string
                             required:
@@ -5469,6 +7077,8 @@ spec:
                                 - type: integer
                                 - type: string
                                 x-kubernetes-int-or-string: true
+                              protocol:
+                                type: string
                               scheme:
                                 type: string
                             required:
@@ -5513,6 +7123,8 @@ spec:
                         type: integer
                       grpc:
                         properties:
+                          mode:
+                            type: string
                           port:
                             format: int32
                             type: integer
@@ -5546,6 +7158,8 @@ spec:
                             - type: integer
                             - type: string
                             x-kubernetes-int-or-string: true
+                          protocol:
+                            type: string
                           scheme:
                             type: string
                         required:
@@ -5620,6 +7234,8 @@ spec:
                         type: integer
                       grpc:
                         properties:
+                          mode:
+                            type: string
                           port:
                             format: int32
                             type: integer
@@ -5653,6 +7269,8 @@ spec:
                             - type: integer
                             - type: string
                             x-kubernetes-int-or-string: true
+                          protocol:
+                            type: string
                           scheme:
                             type: string
                         required:
@@ -5844,6 +7462,8 @@ spec:
                         type: integer
                       grpc:
                         properties:
+                          mode:
+                            type: string
                           port:
                             format: int32
                             type: integer
@@ -5877,6 +7497,8 @@ spec:
                             - type: integer
                             - type: string
                             x-kubernetes-int-or-string: true
+                          protocol:
+                            type: string
                           scheme:
                             type: string
                         required:
@@ -5938,6 +7560,11 @@ spec:
                   volumeMounts:
                     items:
                       properties:
+                        bindMountOptions:
+                          items:
+                            type: string
+                          type: array
+                          x-kubernetes-list-type: set
                         mountPath:
                           type: string
                         mountPropagation:
@@ -6130,6 +7757,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -6190,6 +7819,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -6234,6 +7865,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -6267,6 +7900,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -6341,6 +7976,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -6374,6 +8011,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -6565,6 +8204,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -6598,6 +8239,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -6659,6 +8302,11 @@ spec:
                     volumeMounts:
                       items:
                         properties:
+                          bindMountOptions:
+                            items:
+                              type: string
+                            type: array
+                            x-kubernetes-list-type: set
                           mountPath:
                             type: string
                           mountPropagation:
@@ -6935,6 +8583,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -6995,6 +8645,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -7039,6 +8691,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -7072,6 +8726,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -7146,6 +8802,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -7179,6 +8837,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -7370,6 +9030,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -7403,6 +9065,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -7464,6 +9128,11 @@ spec:
                     volumeMounts:
                       items:
                         properties:
+                          bindMountOptions:
+                            items:
+                              type: string
+                            type: array
+                            x-kubernetes-list-type: set
                           mountPath:
                             type: string
                           mountPropagation:
@@ -8107,6 +9776,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -8167,6 +9838,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -8211,6 +9884,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -8244,6 +9919,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -8318,6 +9995,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -8351,6 +10030,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -8542,6 +10223,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -8575,6 +10258,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -8636,6 +10321,11 @@ spec:
                         volumeMounts:
                           items:
                             properties:
+                              bindMountOptions:
+                                items:
+                                  type: string
+                                type: array
+                                x-kubernetes-list-type: set
                               mountPath:
                                 type: string
                               mountPropagation:
@@ -8856,6 +10546,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -8916,6 +10608,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -8960,6 +10654,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -8993,6 +10689,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -9067,6 +10765,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -9100,6 +10800,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -9291,6 +10993,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -9324,6 +11028,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -9387,6 +11093,11 @@ spec:
                         volumeMounts:
                           items:
                             properties:
+                              bindMountOptions:
+                                items:
+                                  type: string
+                                type: array
+                                x-kubernetes-list-type: set
                               mountPath:
                                 type: string
                               mountPropagation:
@@ -9613,6 +11324,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -9673,6 +11386,8 @@ spec:
                                       - type: integer
                                       - type: string
                                       x-kubernetes-int-or-string: true
+                                    protocol:
+                                      type: string
                                     scheme:
                                       type: string
                                   required:
@@ -9717,6 +11432,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -9750,6 +11467,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -9824,6 +11543,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -9857,6 +11578,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -10048,6 +11771,8 @@ spec:
                               type: integer
                             grpc:
                               properties:
+                                mode:
+                                  type: string
                                 port:
                                   format: int32
                                   type: integer
@@ -10081,6 +11806,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -10142,6 +11869,11 @@ spec:
                         volumeMounts:
                           items:
                             properties:
+                              bindMountOptions:
+                                items:
+                                  type: string
+                                type: array
+                                x-kubernetes-list-type: set
                               mountPath:
                                 type: string
                               mountPropagation:
@@ -10538,6 +12270,9 @@ spec:
                             defaultMode:
                               format: int32
                               type: integer
+                            defaultUser:
+                              format: int64
+                              type: integer
                             items:
                               items:
                                 properties:
@@ -10548,6 +12283,9 @@ spec:
                                     type: integer
                                   path:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - key
                                 - path
@@ -10588,6 +12326,9 @@ spec:
                             defaultMode:
                               format: int32
                               type: integer
+                            defaultUser:
+                              format: int64
+                              type: integer
                             items:
                               items:
                                 properties:
@@ -10622,6 +12363,9 @@ spec:
                                     - resource
                                     type: object
                                     x-kubernetes-map-type: atomic
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -10632,6 +12376,9 @@ spec:
                           properties:
                             medium:
                               type: string
+                            mode:
+                              format: int32
+                              type: integer
                             sizeLimit:
                               anyOf:
                               - type: integer
@@ -10926,6 +12673,9 @@ spec:
                             defaultMode:
                               format: int32
                               type: integer
+                            defaultUser:
+                              format: int64
+                              type: integer
                             sources:
                               items:
                                 properties:
@@ -10965,6 +12715,9 @@ spec:
                                         type: string
                                       signerName:
                                         type: string
+                                      user:
+                                        format: int64
+                                        type: integer
                                     required:
                                     - path
                                     type: object
@@ -10980,6 +12733,9 @@ spec:
                                               type: integer
                                             path:
                                               type: string
+                                            user:
+                                              format: int64
+                                              type: integer
                                           required:
                                           - key
                                           - path
@@ -11029,6 +12785,9 @@ spec:
                                               - resource
                                               type: object
                                               x-kubernetes-map-type: atomic
+                                            user:
+                                              format: int64
+                                              type: integer
                                           required:
                                           - path
                                           type: object
@@ -11050,6 +12809,9 @@ spec:
                                         type: integer
                                       signerName:
                                         type: string
+                                      user:
+                                        format: int64
+                                        type: integer
                                       userAnnotations:
                                         additionalProperties:
                                           type: string
@@ -11070,6 +12832,9 @@ spec:
                                               type: integer
                                             path:
                                               type: string
+                                            user:
+                                              format: int64
+                                              type: integer
                                           required:
                                           - key
                                           - path
@@ -11092,6 +12857,9 @@ spec:
                                         type: integer
                                       path:
                                         type: string
+                                      user:
+                                        format: int64
+                                        type: integer
                                     required:
                                     - path
                                     type: object
@@ -11189,6 +12957,9 @@ spec:
                             defaultMode:
                               format: int32
                               type: integer
+                            defaultUser:
+                              format: int64
+                              type: integer
                             items:
                               items:
                                 properties:
@@ -11199,6 +12970,9 @@ spec:
                                     type: integer
                                   path:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - key
                                 - path
@@ -11365,6 +13139,11 @@ spec:
               volumeMounts:
                 items:
                   properties:
+                    bindMountOptions:
+                      items:
+                        type: string
+                      type: array
+                      x-kubernetes-list-type: set
                     mountPath:
                       type: string
                     mountPropagation:
@@ -11481,6 +13260,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -11491,6 +13273,9 @@ spec:
                                 type: integer
                               path:
                                 type: string
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - key
                             - path
@@ -11531,6 +13316,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -11565,6 +13353,9 @@ spec:
                                 - resource
                                 type: object
                                 x-kubernetes-map-type: atomic
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - path
                             type: object
@@ -11575,6 +13366,9 @@ spec:
                       properties:
                         medium:
                           type: string
+                        mode:
+                          format: int32
+                          type: integer
                         sizeLimit:
                           anyOf:
                           - type: integer
@@ -11869,6 +13663,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         sources:
                           items:
                             properties:
@@ -11908,6 +13705,9 @@ spec:
                                     type: string
                                   signerName:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -11923,6 +13723,9 @@ spec:
                                           type: integer
                                         path:
                                           type: string
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - key
                                       - path
@@ -11972,6 +13775,9 @@ spec:
                                           - resource
                                           type: object
                                           x-kubernetes-map-type: atomic
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - path
                                       type: object
@@ -11993,6 +13799,9 @@ spec:
                                     type: integer
                                   signerName:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                   userAnnotations:
                                     additionalProperties:
                                       type: string
@@ -12013,6 +13822,9 @@ spec:
                                           type: integer
                                         path:
                                           type: string
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - key
                                       - path
@@ -12035,6 +13847,9 @@ spec:
                                     type: integer
                                   path:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -12132,6 +13947,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -12142,6 +13960,9 @@ spec:
                                 type: integer
                               path:
                                 type: string
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - key
                             - path
