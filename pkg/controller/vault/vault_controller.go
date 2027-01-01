@@ -952,8 +952,7 @@ func (r *ReconcileVault) reconcileHTTPRoute(ctx context.Context, v *vaultv1alpha
 			return nil
 		}
 		if apierrors.IsForbidden(err) {
-			log.V(1).Info("skipping HTTPRoute cleanup: forbidden", "vault", client.ObjectKeyFromObject(v))
-			return nil
+			return fmt.Errorf("failed to get HTTPRoute for cleanup: %w", err)
 		}
 		if err != nil {
 			return fmt.Errorf("failed to get HTTPRoute for cleanup: %w", err)

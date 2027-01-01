@@ -387,8 +387,9 @@ func TestReconcileBackendTLSPolicy(t *testing.T) {
 
 func TestReconcileHTTPRouteWhenAPIUnavailable(t *testing.T) {
 	tests := []struct {
-		name string
-		err  error
+		name      string
+		err       error
+		expectErr bool
 	}{
 		{
 			name: "Gateway API is not installed",
@@ -404,6 +405,7 @@ func TestReconcileHTTPRouteWhenAPIUnavailable(t *testing.T) {
 				"vault",
 				errors.New("forbidden"),
 			),
+			expectErr: true,
 		},
 	}
 
@@ -425,7 +427,12 @@ func TestReconcileHTTPRouteWhenAPIUnavailable(t *testing.T) {
 			}
 
 			vault := &vaultv1alpha1.Vault{Name: "vault", Namespace: "default"}
-			assert.NoError(t, reconciler.reconcileHTTPRoute(context.Background(), vault))
+			err := reconciler.reconcileHTTPRoute(context.Background(), vault)
+			if test.expectErr {
+				assert.Error(t, err)
+			} else {
+				assert.NoError(t, err)
+			}
 		})
 	}
 }
